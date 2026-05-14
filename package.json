@@ -1,0 +1,9 @@
+{
+  "name": "musicx",
+  "private": true,
+  "description": "Music search app (Deezer via RapidAPI)",
+  "scripts": {
+    "dev": "npx --yes serve . -l 5173",
+    "start": "npm run dev"
+  }
+}
