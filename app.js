@@ -17,12 +17,11 @@ let currentSong = null;
 
 const API_URL = "https://deezerdevs-deezer.p.rapidapi.com/search?q=";
 
-// RapidAPI key: set once in Chrome DevTools → Console:
-// localStorage.setItem('rapidApiKey', 'YOUR_KEY'); location.reload()
+// Optional override: localStorage.setItem('rapidApiKey', 'other_key'); location.reload()
 const rapidApiKey =
-  typeof localStorage !== "undefined"
-    ? localStorage.getItem("rapidApiKey") || ""
-    : "";
+  (typeof localStorage !== "undefined" &&
+    localStorage.getItem("rapidApiKey")) ||
+  "6143f1ecd8msh602a0c8ddc64896p12bbdejsn7501525df94b";
 
 const options = {
   method: "GET",
