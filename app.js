@@ -32,31 +32,98 @@ const options = {
   },
 };
 
-async function fetchSongs(query="arijit") {
+function clearSongsContainer() {
+  songsContainer.innerHTML = "";
+}
+
+function showApiSetupMessage() {
+  clearSongsContainer();
+  const wrap = document.createElement("div");
+  wrap.className = "app-message app-message--error";
+  const p = document.createElement("p");
+  p.textContent =
+    "RapidAPI key missing. Open Chrome DevTools (F12) → Console, run the line below, then reload.";
+  wrap.appendChild(p);
+  const pre = document.createElement("pre");
+  pre.textContent =
+    "localStorage.setItem('rapidApiKey', 'YOUR_RAPIDAPI_KEY'); location.reload()";
+  wrap.appendChild(pre);
+  songsContainer.appendChild(wrap);
+}
+
+function showSongsNotice(message, isError) {
+  clearSongsContainer();
+  const el = document.createElement("div");
+  el.className = "app-message" + (isError ? " app-message--error" : "");
+  el.textContent = message;
+  songsContainer.appendChild(el);
+}
+
+async function fetchSongs(query = "arijit") {
+  clearSongsContainer();
+
+  if (!rapidApiKey.trim()) {
+    showApiSetupMessage();
+    return;
+  }
 
   loader.classList.remove("hidden");
 
-  try{
+  try {
+    const response = await fetch(
+      API_URL + encodeURIComponent(query),
+      options
+    );
+    let data = {};
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
 
-    const response = await fetch(API_URL + query, options);
+    if (response.status === 401) {
+      showSongsNotice(
+        "Unauthorized (401). Check your RapidAPI key and that the Deezer API is subscribed on your RapidAPI account, then update rapidApiKey in localStorage and reload.",
+        true
+      );
+      return;
+    }
 
-    const data = await response.json();
+    if (!response.ok) {
+      showSongsNotice(
+        `Request failed (${response.status}). See Network tab for details.`,
+        true
+      );
+      return;
+    }
 
-    displaySongs(data.data);
+    const tracks = Array.isArray(data.data) ? data.data : [];
+    if (tracks.length === 0) {
+      showSongsNotice("No results for that search.", false);
+      return;
+    }
 
+    displaySongs(tracks);
+  } catch (error) {
+    console.error(error);
+    showSongsNotice(
+      "Network error. Confirm you are on http://127.0.0.1 or localhost (not file://) and try again.",
+      true
+    );
+  } finally {
+    loader.classList.add("hidden");
   }
-  catch(error){
-    console.log(error);
-  }
-
-  loader.classList.add("hidden");
 }
 
-function displaySongs(songs){
-
+function displaySongs(songs) {
   songsContainer.innerHTML = "";
 
-  songs.forEach(song => {
+  if (!Array.isArray(songs)) {
+    showSongsNotice("Unexpected API response. Check the Console and Network tab.", true);
+    return;
+  }
+
+  songs.forEach((song) => {
 
     const card = document.createElement("div");
 

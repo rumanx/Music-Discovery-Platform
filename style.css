@@ -56,6 +56,34 @@ body{
   gap:20px;
 }
 
+.app-message{
+  grid-column:1 / -1;
+  max-width:520px;
+  margin:0 auto;
+  padding:20px;
+  background:#1e1e1e;
+  border-radius:10px;
+  color:#ccc;
+  line-height:1.5;
+}
+
+.app-message--error{
+  border:1px solid #c62828;
+  color:#ffcdd2;
+}
+
+.app-message pre{
+  margin-top:12px;
+  padding:12px;
+  background:#121212;
+  border-radius:6px;
+  overflow-x:auto;
+  font-size:13px;
+  color:#a5d6a7;
+  white-space:pre-wrap;
+  word-break:break-all;
+}
+
 .song-card{
   background:#1e1e1e;
   border-radius:10px;
